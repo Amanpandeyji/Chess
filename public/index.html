@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>♟️ Multiplayer Chess Platform</title>
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Chess piece icons using Unicode -->
+  <style>
+    /* Unicode chess pieces as fallback */
+    .piece-unicode {
+      font-size: 45px;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  
+  <!-- 3D FLOATING PARTICLES BACKGROUND -->
+  <div class="particles" id="particles"></div>
+  
+  <!-- MAIN CONTAINER -->
+  <div id="app" class="container">
+    
+    <!-- HEADER -->
+    <header class="header">
+      <h1>♟️ Multiplayer Chess</h1>
+      <div class="header-stats" id="headerStats">
+        <span id="connectionStatus" class="status-offline">● Offline</span>
+      </div>
+    </header>
+    
+    <!-- MAIN CONTENT GRID -->
+    <div class="game-container">
+      
+      <!-- LEFT PANEL: GAME INFO & CONTROLS -->
+      <aside class="left-panel">
+        
+        <!-- LOGIN FORM -->
+        <div id="loginScreen" class="panel-section">
+          <h2>Welcome!</h2>
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="usernameInput">Username</label>
+              <input 
+                type="text" 
+                id="usernameInput" 
+                placeholder="Enter username (3-20 chars)"
+                minlength="3"
+                maxlength="20"
+                required
+              >
+            </div>
+            
+            <div class="form-group">
+              <label for="timeControlSelect">Time Control</label>
+              <select id="timeControlSelect" required>
+                <option value="bullet">⚡ Bullet (1 min)</option>
+                <option value="blitz" selected>⚡ Blitz (3 min)</option>
+                <option value="rapid">🕐 Rapid (10 min)</option>
+              </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-large">
+              🎮 Find Game
+            </button>
+          </form>
+          
+          <div id="searchingMessage" class="searching-msg" style="display: none;">
+            <div class="spinner"></div>
+            <p>Searching for opponent...</p>
+          </div>
+        </div>
+        
+        <!-- GAME INFO (shown during game) -->
+        <div id="gameInfo" class="panel-section" style="display: none;">
+          <h3>Game Info</h3>
+          
+          <!-- Player Info -->
+          <div class="player-info">
+            <div class="player-card player-white">
+              <div class="player-name" id="whitePlayerName">White Player</div>
+              <div class="player-rating" id="whitePlayerRating">1200</div>
+              <div class="player-timer" id="whiteTimer">3:00</div>
+            </div>
+            
+            <div class="vs-indicator">VS</div>
+            
+            <div class="player-card player-black">
+              <div class="player-name" id="blackPlayerName">Black Player</div>
+              <div class="player-rating" id="blackPlayerRating">1200</div>
+              <div class="player-timer" id="blackTimer">3:00</div>
+            </div>
+          </div>
+          
+          <!-- Turn Indicator -->
+          <div class="turn-indicator" id="turnIndicator">
+            <strong>Turn:</strong> <span id="currentTurn">White</span>
+          </div>
+          
+          <!-- Your Color -->
+          <div class="your-color" id="yourColor">
+            <strong>You are:</strong> <span id="yourColorText">-</span>
+          </div>
+          
+          <!-- Spectator Count -->
+          <div class="spectator-count" id="spectatorCount" style="display: none;">
+            <strong>👁️ Spectators:</strong> <span id="spectatorNum">0</span>
+          </div>
+          
+          <!-- Game Actions -->
+          <div class="game-actions">
+            <button id="resignBtn" class="btn btn-danger">🏳️ Resign</button>
+            <button id="aiHintBtn" class="btn btn-secondary">💡 AI Hint</button>
+          </div>
+        </div>
+        
+        <!-- MOVE HISTORY -->
+        <div id="moveHistory" class="panel-section" style="display: none;">
+          <h3>Move History</h3>
+          <div id="moveList" class="move-list">
+            <!-- Moves will be added here -->
+          </div>
+        </div>
+        
+      </aside>
+      
+      <!-- CENTER: CHESS BOARD -->
+      <main class="board-container">
+        <div id="chessBoardWrapper" class="chess-board-wrapper">
+          <div id="chessBoard" class="chess-board"></div>
+          
+          <!-- AI Suggestion Highlight -->
+          <div id="aiSuggestion" class="ai-suggestion" style="display: none;"></div>
+        </div>
+      </main>
+      
+      <!-- RIGHT PANEL: CHAT -->
+      <aside class="right-panel">
+        <div class="panel-section chat-section">
+          <h3>💬 Chat</h3>
+          
+          <!-- Chat Messages -->
+          <div id="chatMessages" class="chat-messages">
+            <div class="chat-message system">
+              <span class="msg-text">Welcome! Chat will be available during game.</span>
+            </div>
+          </div>
+          
+          <!-- Chat Input -->
+          <div class="chat-input-container">
+            <input 
+              type="text" 
+              id="chatInput" 
+              placeholder="Type a message..." 
+              maxlength="500"
+              disabled
+            >
+            <button id="chatSendBtn" class="btn btn-primary" disabled>Send</button>
+          </div>
+          
+          <!-- Typing Indicator -->
+          <div id="typingIndicator" class="typing-indicator" style="display: none;">
+            <span></span> is typing...
+          </div>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+  
+  <!-- GAME END MODAL -->
+  <div id="gameEndModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="gameResultTitle">Game Over</h2>
+      </div>
+      <div class="modal-body">
+        <div id="gameResultDetails"></div>
+        <div id="ratingChanges" class="rating-changes"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="newGameBtn" class="btn btn-primary btn-large">
+          🎮 Find New Game
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- NOTIFICATION CONTAINER -->
+  <div id="notificationContainer" class="notification-container"></div>
+  
+  <!-- Scripts -->
+  <!-- Socket.IO Client Library -->
+  <script src="/socket.io/socket.io.js"></script>
+  
+  <!-- Chess.js Library from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  
+  <!-- Our main JavaScript -->
+  <script src="script.js?v=<?= Date.now() ?>"></script>
+  
+</body>
+</html>

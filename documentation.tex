@@ -1,0 +1,928 @@
+% ============================================================
+% MULTIPLAYER CHESS PLATFORM — PROJECT DOCUMENTATION
+% Prepared for Technical Interview Reference
+% ============================================================
+
+\documentclass[12pt, a4paper]{article}
+
+% ---- Packages ----
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{tcolorbox}
+\usepackage{float}
+
+% ---- Color Definitions ----
+\definecolor{codegreen}{rgb}{0.25,0.49,0.37}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{codeblue}{rgb}{0.13,0.29,0.53}
+\definecolor{backcolour}{rgb}{0.96,0.96,0.96}
+\definecolor{accentblue}{HTML}{2B6CB0}
+\definecolor{accentgreen}{HTML}{2F855A}
+\definecolor{accentorange}{HTML}{C05621}
+
+% ---- Code Listing Style ----
+\lstdefinestyle{jscode}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{codeblue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=8pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{codegray!40},
+    language=Java, % closest built-in for JS highlighting
+    morekeywords={const, let, var, async, await, function, require, module, exports, try, catch, if, else, return, for, of, new, this, true, false, null, class, extends, import, from, default, switch, case, break, socket, io, emit, on},
+}
+
+\lstset{style=jscode}
+
+% ---- Header / Footer ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize Multiplayer Chess Platform}
+\fancyhead[R]{\footnotesize Interview Documentation}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---- Section Formatting ----
+\titleformat{\section}{\Large\bfseries\color{accentblue}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{accentblue!80}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{accentblue!60}}{\thesubsubsection}{1em}{}
+
+% ---- Hyperlink Formatting ----
+\hypersetup{
+    colorlinks=true,
+    linkcolor=accentblue,
+    urlcolor=accentblue,
+    citecolor=accentblue,
+}
+
+% ---- Custom tcolorbox environments ----
+\newtcolorbox{interviewbox}[1][]{
+    colback=accentblue!5,
+    colframe=accentblue!70,
+    fonttitle=\bfseries,
+    title={Interview Tip},
+    #1
+}
+
+\newtcolorbox{conceptbox}[1][]{
+    colback=accentgreen!5,
+    colframe=accentgreen!70,
+    fonttitle=\bfseries,
+    title={Key Concept},
+    #1
+}
+
+\newtcolorbox{challengebox}[1][]{
+    colback=accentorange!5,
+    colframe=accentorange!70,
+    fonttitle=\bfseries,
+    title={Challenge \& Solution},
+    #1
+}
+
+% ============================================================
+\begin{document}
+
+% ---- Title Page ----
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+
+{\Huge\bfseries\color{accentblue} Multiplayer Chess Platform}\\[0.6cm]
+{\Large Real-Time Chess Application with AI, Elo Rating \& Live Chat}\\[2cm]
+
+\begin{tikzpicture}
+    \draw[line width=2pt, accentblue] (0,0) rectangle (4,4);
+    \foreach \x in {0,...,3} {
+        \foreach \y in {0,...,3} {
+            \pgfmathparse{mod(\x+\y,2) ? "accentblue!20" : "white"}
+            \edef\squarecolor{\pgfmathresult}
+            \fill[\squarecolor] (\x,\y) rectangle (\x+1,\y+1);
+        }
+    }
+    \node at (2,2) {\Huge\bfseries\color{accentblue} $\spadesuit$};
+\end{tikzpicture}
+
+\vspace{2cm}
+
+\begin{tabular}{rl}
+    \textbf{Technology Stack:} & Node.js, Express, Socket.IO, MongoDB, chess.js \\[4pt]
+    \textbf{Architecture:}     & Event-driven, Real-time WebSocket \\[4pt]
+    \textbf{Key Algorithms:}   & Minimax with Alpha-Beta Pruning, Elo Rating \\[4pt]
+    \textbf{Document Purpose:} & Technical Interview Reference \\
+\end{tabular}
+
+\vfill
+{\large Prepared: February 2026}
+\end{titlepage}
+
+% ---- Table of Contents ----
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Project Overview}
+% ============================================================
+
+\subsection{What is this Project?}
+
+This is a \textbf{full-featured, real-time multiplayer chess platform} — similar in concept to Chess.com — built entirely with JavaScript (Node.js on the backend, vanilla JS on the frontend). The application supports:
+
+\begin{itemize}[leftmargin=*]
+    \item Real-time multiplayer gameplay via WebSockets (Socket.IO)
+    \item Automatic matchmaking with time-control preferences
+    \item Server-side move validation using chess.js
+    \item Three time controls: Bullet (1 min), Blitz (3 min), Rapid (10 min)
+    \item AI move suggestions using Minimax with Alpha-Beta pruning
+    \item Elo rating system with persistent storage (MongoDB)
+    \item Live in-game chat with profanity filtering
+    \item Spectator mode with live board synchronization
+\end{itemize}
+
+\subsection{Why this Project for an Interview?}
+
+\begin{interviewbox}
+This project demonstrates proficiency in several domains that interviewers frequently assess:
+\begin{enumerate}
+    \item \textbf{System Design} — Client-server architecture, real-time communication, state management.
+    \item \textbf{Data Structures \& Algorithms} — Minimax, Alpha-Beta pruning, game trees, Elo formula.
+    \item \textbf{Backend Engineering} — Express.js server, MongoDB schemas, Socket.IO event handling.
+    \item \textbf{Concurrency \& Timers} — Server-managed chess clocks with \texttt{setInterval}.
+    \item \textbf{Database Design} — Mongoose schemas, indexing, virtual properties, instance methods.
+    \item \textbf{Frontend Skills} — Responsive UI, DOM manipulation, real-time updates without frameworks.
+    \item \textbf{Software Design Patterns} — Modular handler architecture, event-driven design, MVC-like separation.
+\end{enumerate}
+\end{interviewbox}
+
+% ============================================================
+\section{Technology Stack}
+% ============================================================
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Layer} & \textbf{Technology} & \textbf{Purpose} \\
+\midrule
+Runtime        & Node.js            & JavaScript runtime for server-side execution \\
+Web Framework  & Express.js 4.18    & HTTP server, static file serving, REST API \\
+Real-time      & Socket.IO 4.6      & Bidirectional WebSocket communication \\
+Chess Engine   & chess.js 1.0       & Legal move generation, validation, game-state detection \\
+Database       & MongoDB + Mongoose 8.0 & Persistent storage for users and game history \\
+Frontend       & Vanilla HTML/CSS/JS & No framework dependency; demonstrates DOM mastery \\
+Dev Tooling    & nodemon 3.0        & Hot-reload during development \\
+\bottomrule
+\end{tabularx}
+\caption{Technology stack breakdown}
+\end{table}
+
+\begin{conceptbox}[title={Why Socket.IO over plain WebSockets?}]
+Socket.IO provides automatic reconnection, room management, event-based communication, and fallback to HTTP long-polling. These features are critical for a chess platform where connection stability directly affects user experience. In an interview, mention that Socket.IO abstracts transport negotiation while still using WebSockets under the hood.
+\end{conceptbox}
+
+% ============================================================
+\section{Architecture \& Project Structure}
+% ============================================================
+
+\subsection{Directory Layout}
+
+\begin{lstlisting}[language={}, numbers=none, frame=single]
+Chess/
+  server.js                 # Entry point - Express + Socket.IO setup
+  package.json              # Dependencies and scripts
+  models/
+    User.js                 # Mongoose schema: player profile + Elo
+    Game.js                 # Mongoose schema: game history + moves
+  socket/
+    gameHandler.js          # Core game logic, matchmaking, timers
+    chatHandler.js          # In-game chat with profanity filter
+    aiHelper.js             # Minimax AI move suggestion engine
+  public/
+    index.html              # Frontend HTML structure
+    style.css               # Responsive CSS (dark theme)
+    script.js               # Client-side JS (Socket.IO client)
+\end{lstlisting}
+
+\subsection{Architectural Pattern}
+
+The project follows an \textbf{event-driven architecture} organized as:
+
+\begin{enumerate}
+    \item \textbf{Server Layer} (\texttt{server.js}) — Initializes Express, Socket.IO, MongoDB, and global state.
+    \item \textbf{Handler Layer} (\texttt{socket/*.js}) — Modular event handlers injected into each socket connection.
+    \item \textbf{Model Layer} (\texttt{models/*.js}) — Mongoose schemas with business logic (Elo calculation, game state).
+    \item \textbf{Client Layer} (\texttt{public/*}) — Vanilla JS frontend communicating via Socket.IO events.
+\end{enumerate}
+
+\subsection{Data Flow Diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=2.5cm,
+    box/.style={draw, rounded corners, fill=accentblue!10, minimum width=3cm, minimum height=1cm, align=center, font=\small},
+    arrow/.style={->, thick, >=stealth, color=accentblue!70}
+]
+    \node[box] (client) {Client\\(Browser)};
+    \node[box, right of=client, xshift=2.5cm] (socketio) {Socket.IO\\Server};
+    \node[box, right of=socketio, xshift=2.5cm] (handlers) {Event\\Handlers};
+    \node[box, below of=handlers, yshift=-0.5cm] (chessjs) {chess.js\\(Validation)};
+    \node[box, below of=socketio, yshift=-0.5cm] (mongodb) {MongoDB\\(Persistence)};
+    \node[box, below of=client, yshift=-0.5cm] (ai) {AI Helper\\(Minimax)};
+    
+    \draw[arrow] (client) -- node[above, font=\scriptsize] {events} (socketio);
+    \draw[arrow] (socketio) -- node[above, font=\scriptsize] {dispatch} (handlers);
+    \draw[arrow] (handlers) -- node[right, font=\scriptsize] {validate} (chessjs);
+    \draw[arrow] (handlers) -- node[above, font=\scriptsize] {save} (mongodb);
+    \draw[arrow] (handlers.south west) -- node[below, font=\scriptsize, sloped] {suggest} (ai);
+    \draw[arrow] (socketio) -- node[above, font=\scriptsize] {broadcast} (client);
+\end{tikzpicture}
+\caption{High-level data flow}
+\end{figure}
+
+\subsection{Global In-Memory State}
+
+\begin{lstlisting}
+global.activeGames   = new Map();  // gameId -> game object
+global.waitingPlayers = [];        // queue for matchmaking
+global.playerSockets = new Map();  // socketId -> player metadata
+\end{lstlisting}
+
+\begin{interviewbox}
+\textbf{Common interview question:} ``How would you scale this to multiple server instances?'' \\
+\textbf{Answer:} Replace in-memory Maps with \textbf{Redis} as a centralized state store. Use Socket.IO's \texttt{@socket.io/redis-adapter} so events broadcast across all Node instances. This enables horizontal scaling behind a load balancer.
+\end{interviewbox}
+
+% ============================================================
+\section{Core Module Deep-Dive}
+% ============================================================
+
+% ---- 4.1 Server ----
+\subsection{server.js — Application Entry Point}
+
+\textbf{Responsibilities:}
+\begin{itemize}
+    \item Creates an HTTP server wrapping Express
+    \item Initializes Socket.IO with CORS configuration
+    \item Connects to MongoDB (gracefully degrades to in-memory mode on failure)
+    \item Registers socket event handlers for each new connection
+    \item Handles player disconnection (cleanup, opponent notification)
+    \item Exposes a REST endpoint \texttt{GET /api/stats} for monitoring
+\end{itemize}
+
+\begin{lstlisting}[caption={Server initialization (simplified)}]
+const app = express();
+const server = http.createServer(app);
+const io = socketIO(server, { cors: { origin: "*" } });
+
+io.on('connection', (socket) => {
+    gameHandler(io, socket);   // attach game events
+    chatHandler(io, socket);   // attach chat events
+    
+    socket.on('disconnect', () => {
+        // cleanup: remove from queue, notify opponent
+    });
+});
+
+server.listen(PORT);
+\end{lstlisting}
+
+\begin{interviewbox}
+\textbf{Why wrap Express in \texttt{http.createServer}?} \\
+Socket.IO requires access to the raw HTTP server to perform the WebSocket upgrade handshake. Express's \texttt{app.listen()} creates an HTTP server internally but doesn't expose it. By explicitly creating the server, both Express and Socket.IO share the same HTTP server on the same port.
+\end{interviewbox}
+
+% ---- 4.2 Game Handler ----
+\subsection{gameHandler.js — The Game Engine}
+
+This is the most complex module (\textasciitilde564 lines). It manages:
+
+\subsubsection{Matchmaking System}
+
+\begin{lstlisting}[caption={Matchmaking logic}]
+socket.on('joinMatchmaking', async (data) => {
+    const { username, timeControl } = data;
+    
+    // Find waiting player with same time control
+    const waitingIdx = global.waitingPlayers.findIndex(
+        p => p.timeControl === timeControl
+    );
+    
+    if (waitingIdx !== -1) {
+        const opponent = global.waitingPlayers.splice(waitingIdx, 1)[0];
+        await createGame(io, socket, opponent, user, timeControl);
+    } else {
+        global.waitingPlayers.push({ socketId, username, ... });
+        socket.emit('searchingForGame', { message: '...' });
+    }
+});
+\end{lstlisting}
+
+\begin{conceptbox}[title={Matchmaking Design Decisions}]
+\begin{itemize}
+    \item Players are matched by \textbf{time control preference} (bullet/blitz/rapid).
+    \item A simple FIFO queue is used. In production, this could be enhanced with Elo-range based matching (e.g., match players within $\pm200$ rating).
+    \item Colors (White/Black) are assigned \textbf{randomly} via \texttt{Math.random() < 0.5}.
+    \item Both players are placed in a Socket.IO \textbf{room} identified by the \texttt{gameId}, enabling targeted broadcasting.
+\end{itemize}
+\end{conceptbox}
+
+\subsubsection{Move Validation \& Broadcasting}
+
+Every move goes through a strict server-side validation pipeline:
+
+\begin{enumerate}
+    \item Verify the game exists in \texttt{activeGames}
+    \item Verify the socket belongs to a player in that game
+    \item Verify it is the requesting player's turn (\texttt{chess.turn()})
+    \item Attempt the move via \texttt{chess.move(\{from, to, promotion\})}
+    \item If valid, broadcast the new board state to the room
+    \item Check terminal conditions: checkmate, stalemate, repetition, insufficient material, 50-move rule
+\end{enumerate}
+
+\begin{lstlisting}[caption={Move validation pipeline}]
+socket.on('makeMove', async (data) => {
+    const { gameId, from, to, promotion } = data;
+    const game = global.activeGames.get(gameId);
+    
+    // Verify player's turn
+    const playerColor = playerData.color === 'white' ? 'w' : 'b';
+    if (playerColor !== game.chess.turn()) return;
+    
+    // Validate with chess.js
+    const moveResult = game.chess.move({ from, to, promotion: promotion || 'q' });
+    if (!moveResult) { socket.emit('error', ...); return; }
+    
+    // Broadcast to room
+    io.to(gameId).emit('moveMade', {
+        move: moveResult,
+        fen: game.chess.fen(),
+        moveHistory: game.moveHistory
+    });
+    
+    // Check game-ending conditions
+    if (game.chess.isCheckmate()) endGame(io, gameId, result, 'checkmate');
+    // ... stalemate, threefold repetition, etc.
+});
+\end{lstlisting}
+
+\begin{interviewbox}
+\textbf{Why server-side validation?} \\
+Never trust the client. A malicious client could send illegal moves (e.g., moving a pawn backward). Server-side validation with chess.js ensures game integrity. The client can still do client-side validation for UX responsiveness, but the server is the \textbf{single source of truth}.
+\end{interviewbox}
+
+\subsubsection{Timer Management}
+
+\begin{lstlisting}[caption={Chess clock implementation}]
+function startTimer(io, game, gameId) {
+    game.lastMoveTime = Date.now();
+    
+    game.timerInterval = setInterval(() => {
+        const elapsed = (Date.now() - game.lastMoveTime) / 1000;
+        
+        if (currentTurn === 'w') {
+            game.whiteTime -= elapsed;
+            if (game.whiteTime <= 0) {
+                endGame(io, gameId, 'black-win', 'timeout');
+                return;
+            }
+        } else {
+            game.blackTime -= elapsed;
+        }
+        
+        game.lastMoveTime = Date.now();
+        io.to(gameId).emit('timeUpdate', { whiteTime, blackTime });
+    }, 100); // 100ms tick for smooth display
+}
+\end{lstlisting}
+
+\begin{challengebox}
+\textbf{Challenge:} Timer drift and accuracy. \texttt{setInterval} is not perfectly precise. \\
+\textbf{Solution:} Instead of decrementing a fixed amount each tick, the code uses \texttt{Date.now()} delta calculation. This makes the timer resilient to event-loop delays. Each tick calculates \emph{actual} elapsed time since \texttt{lastMoveTime}, not assumed 100ms.
+\end{challengebox}
+
+\subsubsection{Spectator Mode}
+
+Spectators join the Socket.IO room and receive all events (\texttt{moveMade}, \texttt{timeUpdate}, \texttt{newMessage}) but are prevented from emitting \texttt{makeMove} events because \texttt{playerSockets} does not contain their socket ID as a player.
+
+\subsubsection{Game End \& Rating Update}
+
+When a game ends (checkmate, timeout, resignation, draw):
+\begin{enumerate}
+    \item Stop the timer interval
+    \item Look up both players in MongoDB
+    \item Calculate new Elo ratings using the formula (see Section~\ref{sec:elo})
+    \item Persist updated ratings
+    \item Broadcast \texttt{gameEnd} event with old/new ratings and rating change
+    \item Save final game state to the \texttt{Game} collection
+    \item Clean up: remove game from \texttt{activeGames}
+\end{enumerate}
+
+% ---- 4.3 AI Helper ----
+\subsection{aiHelper.js — Minimax AI Engine}
+\label{sec:ai}
+
+\subsubsection{Algorithm: Minimax with Alpha-Beta Pruning}
+
+The AI uses a classic \textbf{Minimax} algorithm enhanced with \textbf{Alpha-Beta pruning} to suggest the best move.
+
+\begin{conceptbox}[title={Minimax Algorithm}]
+Minimax is a recursive algorithm for choosing the optimal move in a two-player zero-sum game. It builds a game tree where:
+\begin{itemize}
+    \item \textbf{Maximizing player} (White) tries to maximize the evaluation score.
+    \item \textbf{Minimizing player} (Black) tries to minimize the evaluation score.
+    \item At leaf nodes (depth = 0), a \textbf{static evaluation function} scores the position.
+\end{itemize}
+
+\textbf{Alpha-Beta Pruning} reduces the number of nodes evaluated by eliminating branches that cannot influence the final decision:
+\begin{itemize}
+    \item $\alpha$ = best score the maximizer can guarantee
+    \item $\beta$ = best score the minimizer can guarantee
+    \item Prune when $\beta \leq \alpha$
+\end{itemize}
+\end{conceptbox}
+
+\begin{lstlisting}[caption={Minimax with Alpha-Beta pruning}]
+function minimax(chess, depth, alpha, beta, isMaximizing) {
+    if (depth === 0) return evaluatePosition(chess);
+    
+    const moves = chess.moves({ verbose: true });
+    if (moves.length === 0) {
+        if (chess.isCheckmate())
+            return isMaximizing ? -Infinity : Infinity;
+        return 0; // stalemate
+    }
+    
+    if (isMaximizing) {
+        let maxEval = -Infinity;
+        for (const move of moves) {
+            chess.move(move);
+            const eval = minimax(chess, depth-1, alpha, beta, false);
+            chess.undo();
+            maxEval = Math.max(maxEval, eval);
+            alpha = Math.max(alpha, eval);
+            if (beta <= alpha) break; // prune
+        }
+        return maxEval;
+    } else {
+        let minEval = Infinity;
+        for (const move of moves) {
+            chess.move(move);
+            const eval = minimax(chess, depth-1, alpha, beta, true);
+            chess.undo();
+            minEval = Math.min(minEval, eval);
+            beta = Math.min(beta, eval);
+            if (beta <= alpha) break; // prune
+        }
+        return minEval;
+    }
+}
+\end{lstlisting}
+
+\subsubsection{Position Evaluation Function}
+
+The static evaluation sums piece values and positional bonuses:
+
+$$\text{Score} = \sum_{\text{white pieces}} (V_p + B_{p,\text{pos}}) - \sum_{\text{black pieces}} (V_p + B_{p,\text{pos}})$$
+
+Where $V_p$ is the standard piece value and $B_{p,\text{pos}}$ is a position-dependent bonus from a lookup table.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{l c l}
+\toprule
+\textbf{Piece} & \textbf{Value} & \textbf{Positional Strategy} \\
+\midrule
+Pawn ($p$)   & 100    & Encourage advancement toward promotion \\
+Knight ($n$) & 320    & Prefer central squares (higher mobility) \\
+Bishop ($b$) & 330    & Prefer long diagonals \\
+Rook ($r$)   & 500    & Prefer open files, 7th rank \\
+Queen ($q$)  & 900    & Centralization with safety \\
+King ($k$)   & 20{,}000 & Stay sheltered in middlegame \\
+\bottomrule
+\end{tabular}
+\caption{Piece values and positional heuristics}
+\end{table}
+
+\begin{interviewbox}
+\textbf{Common follow-up:} ``What is the time complexity of Minimax?'' \\
+Without pruning: $O(b^d)$ where $b$ = branching factor (\textasciitilde30 in chess), $d$ = depth. \\
+With Alpha-Beta: best case $O(b^{d/2})$, effectively doubling the searchable depth. \\
+At depth 3 with $b \approx 30$: worst case $\approx 27{,}000$ nodes, best case $\approx 164$ nodes.
+\end{interviewbox}
+
+\begin{interviewbox}
+\textbf{Follow-up:} ``How would you improve this AI?'' \\
+\begin{enumerate}
+    \item \textbf{Iterative deepening} — Search depth 1, then 2, then 3\ldots within a time budget.
+    \item \textbf{Move ordering} — Evaluate captures and checks first to improve pruning.
+    \item \textbf{Transposition table} — Cache evaluated positions (Zobrist hashing).
+    \item \textbf{Quiescence search} — Extend search for capture sequences to avoid horizon effect.
+    \item \textbf{Integration with Stockfish.js} via WebAssembly for grandmaster-level play.
+\end{enumerate}
+\end{interviewbox}
+
+% ---- 4.4 Models ----
+\subsection{User.js — Player Model \& Elo Rating}
+\label{sec:elo}
+
+\subsubsection{Schema Design}
+
+\begin{lstlisting}[caption={User schema}]
+const userSchema = new mongoose.Schema({
+    username: { type: String, required: true, unique: true,
+                trim: true, minlength: 3, maxlength: 20 },
+    rating:      { type: Number, default: 1200, min: 0, max: 3500 },
+    wins:        { type: Number, default: 0 },
+    losses:      { type: Number, default: 0 },
+    draws:       { type: Number, default: 0 },
+    gamesPlayed: { type: Number, default: 0 },
+    createdAt:   { type: Date, default: Date.now }
+});
+\end{lstlisting}
+
+\subsubsection{Elo Rating Algorithm}
+
+The Elo system calculates expected win probability and adjusts ratings accordingly:
+
+\begin{enumerate}
+    \item \textbf{Expected Score:}
+    $$E_A = \frac{1}{1 + 10^{(R_B - R_A)/400}}$$
+    
+    \item \textbf{Actual Score:}
+    $$S_A = \begin{cases} 1 & \text{win} \\ 0.5 & \text{draw} \\ 0 & \text{loss} \end{cases}$$
+    
+    \item \textbf{New Rating:}
+    $$R_A' = R_A + K \cdot (S_A - E_A), \quad K = 32$$
+\end{enumerate}
+
+\begin{lstlisting}[caption={Elo rating update method}]
+userSchema.methods.updateRating = function(opponentRating, result, kFactor = 32) {
+    const expectedScore = 1 / (1 + Math.pow(10,
+        (opponentRating - this.rating) / 400));
+    
+    let actualScore = result === 'win' ? 1 :
+                      result === 'draw' ? 0.5 : 0;
+    
+    const ratingChange = Math.round(kFactor * (actualScore - expectedScore));
+    this.rating += ratingChange;
+    if (this.rating < 0) this.rating = 0;
+    
+    return ratingChange;
+};
+\end{lstlisting}
+
+\begin{conceptbox}[title={Virtual Properties in Mongoose}]
+The \texttt{winRate} field is implemented as a Mongoose \textbf{virtual} — computed on-the-fly rather than stored in the database. This avoids data redundancy and ensures consistency:
+\begin{lstlisting}[numbers=none]
+userSchema.virtual('winRate').get(function() {
+    if (this.gamesPlayed === 0) return 0;
+    return ((this.wins / this.gamesPlayed) * 100).toFixed(1);
+});
+\end{lstlisting}
+\end{conceptbox}
+
+\subsection{Game.js — Game History Model}
+
+Stores the complete state of each game for replay and analysis:
+
+\begin{lstlisting}[caption={Key fields in Game schema}]
+{
+    gameId:       String,       // unique identifier
+    whitePlayer:  { userId, username, rating },
+    blackPlayer:  { userId, username, rating },
+    timeControl:  { enum: ['bullet', 'blitz', 'rapid'] },
+    moves:        [{ from, to, piece, color, san, timestamp }],
+    fen:          String,       // current board state
+    status:       { enum: ['waiting','active','completed','abandoned'] },
+    result:       { enum: ['white-win','black-win','draw', ...] },
+    endReason:    { enum: ['checkmate','timeout','resignation', ...] }
+}
+\end{lstlisting}
+
+Instance methods include \texttt{addMove()}, \texttt{endGame()}, and \texttt{getGameSummary()}, encapsulating business logic within the model.
+
+% ---- 4.5 Chat Handler ----
+\subsection{chatHandler.js — Live Chat System}
+
+\begin{itemize}
+    \item Messages are broadcast to the Socket.IO \textbf{room} (game room), reaching both players and spectators.
+    \item \textbf{Validation:} Non-empty, max 500 characters, string type check.
+    \item \textbf{Profanity filter:} Regex-based word replacement with asterisks.
+    \item \textbf{XSS prevention:} \texttt{sanitizeMessage()} escapes HTML entities (\texttt{<}, \texttt{>}, \texttt{"}, \texttt{'}, \texttt{/}).
+    \item \textbf{Typing indicator:} Broadcasts \texttt{userTyping} event to room (excludes sender via \texttt{socket.to()}).
+    \item Spectators are identified by a truncated socket ID prefix.
+\end{itemize}
+
+\begin{lstlisting}[caption={Chat message flow}]
+socket.on('sendMessage', (data) => {
+    const { gameId, message } = data;
+    
+    // Validate, trim, length check
+    const filtered = filterProfanity(message.trim());
+    
+    io.to(gameId).emit('newMessage', {
+        username,
+        message: filtered,
+        timestamp: new Date().toISOString(),
+        isSpectator
+    });
+});
+\end{lstlisting}
+
+% ============================================================
+\section{Key Design Patterns \& Principles}
+% ============================================================
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Pattern / Principle} & \textbf{Application in Project} \\
+\midrule
+\textbf{Event-Driven Architecture} & Socket.IO events (\texttt{joinMatchmaking}, \texttt{makeMove}, \texttt{sendMessage}) drive all real-time interactions. \\
+\textbf{Modular Handler Pattern} & Game logic, chat, and AI are separated into independent modules injected per socket. \\
+\textbf{Single Source of Truth} & Server validates all moves; clients render what the server dictates. \\
+\textbf{Graceful Degradation} & MongoDB failure triggers in-memory fallback; app still functions. \\
+\textbf{Observer Pattern} & Socket.IO rooms act as pub/sub channels; spectators observe without interfering. \\
+\textbf{Separation of Concerns} & Models handle data/business logic; handlers manage event flow; client handles presentation. \\
+\textbf{Strategy Pattern} & Time controls (\texttt{TIME\_CONTROLS} map) configure game behavior without code changes. \\
+\bottomrule
+\end{tabularx}
+\caption{Design patterns used in the project}
+\end{table}
+
+% ============================================================
+\section{Socket.IO Event Reference}
+% ============================================================
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Event Name} & \textbf{Direction} & \textbf{Description} \\
+\midrule
+\texttt{joinMatchmaking}   & Client $\to$ Server & Request to find a game (username, timeControl) \\
+\texttt{searchingForGame}  & Server $\to$ Client & Acknowledgement: added to queue \\
+\texttt{gameStart}         & Server $\to$ Client & Game found; includes gameId, color, opponent info \\
+\texttt{makeMove}          & Client $\to$ Server & Submit a move (gameId, from, to, promotion) \\
+\texttt{moveMade}          & Server $\to$ Room   & Validated move broadcast (move, fen, history) \\
+\texttt{timeUpdate}        & Server $\to$ Room   & Clock sync every 100ms \\
+\texttt{requestAISuggestion} & Client $\to$ Server & Ask AI for best move \\
+\texttt{aiSuggestion}      & Server $\to$ Client & AI's recommended move \\
+\texttt{joinAsSpectator}   & Client $\to$ Server & Watch an ongoing game \\
+\texttt{gameState}         & Server $\to$ Client & Full current state for new spectator \\
+\texttt{resign}            & Client $\to$ Server & Player resigns \\
+\texttt{gameEnd}           & Server $\to$ Room   & Game over with result and rating changes \\
+\texttt{sendMessage}       & Client $\to$ Server & Chat message \\
+\texttt{newMessage}        & Server $\to$ Room   & Broadcast chat message \\
+\texttt{typing}            & Client $\to$ Server & Typing indicator \\
+\texttt{userTyping}        & Server $\to$ Room   & Typing indicator broadcast \\
+\texttt{opponentDisconnected} & Server $\to$ Client & Notify when opponent leaves \\
+\texttt{error}             & Server $\to$ Client & Error message for any failed operation \\
+\bottomrule
+\end{tabularx}
+\caption{Complete Socket.IO event catalog}
+\end{table}
+
+% ============================================================
+\section{Database Schema Diagram}
+% ============================================================
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    entity/.style={draw, rounded corners, fill=accentblue!10, minimum width=5cm, align=left, font=\small\ttfamily, inner sep=8pt},
+    title/.style={font=\small\bfseries\sffamily, fill=accentblue!30, minimum width=5cm, rounded corners, inner sep=6pt},
+    rel/.style={->, thick, >=stealth, color=accentblue!70}
+]
+    % User entity
+    \node[title] (utitle) at (0,0) {User Collection};
+    \node[entity, below=0pt of utitle] (user) {
+        \_id: ObjectId (PK)\\
+        username: String (unique)\\
+        rating: Number (1200)\\
+        wins: Number\\
+        losses: Number\\
+        draws: Number\\
+        gamesPlayed: Number\\
+        createdAt: Date
+    };
+    
+    % Game entity
+    \node[title] (gtitle) at (8,0) {Game Collection};
+    \node[entity, below=0pt of gtitle] (game) {
+        \_id: ObjectId (PK)\\
+        gameId: String (unique)\\
+        whitePlayer: \{userId, ...)\}\\
+        blackPlayer: \{userId, ...\}\\
+        timeControl: String\\
+        moves: [Object]\\
+        fen: String\\
+        status: String\\
+        result: String\\
+        endReason: String
+    };
+    
+    \draw[rel] (user.east |- utitle) -- node[above, font=\scriptsize\sffamily] {referenced by} (gtitle.west |- utitle);
+\end{tikzpicture}
+\caption{MongoDB collections and their relationship}
+\end{figure}
+
+% ============================================================
+\section{Scalability \& Production Considerations}
+% ============================================================
+
+\begin{interviewbox}
+Interviewers often ask: ``How would you take this to production?'' Here is a structured answer:
+\end{interviewbox}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Concern} & \textbf{Solution} \\
+\midrule
+\textbf{Horizontal Scaling} & Replace in-memory Maps with \textbf{Redis}. Use \texttt{@socket.io/redis-adapter} for cross-instance event broadcasting. \\
+\textbf{Authentication} & Add JWT-based authentication. Validate tokens on Socket.IO handshake via middleware. \\
+\textbf{Rate Limiting} & Limit Socket.IO events per second per client (e.g., max 2 moves/sec, 5 messages/sec). \\
+\textbf{Load Balancing} & Use Nginx with sticky sessions (by socket ID or IP hash) to maintain WebSocket connections. \\
+\textbf{Database Optimization} & Index \texttt{username}, \texttt{gameId}, \texttt{rating}. Use MongoDB replica sets for read scaling. \\
+\textbf{Monitoring} & Add health-check endpoints, Prometheus metrics, structured logging (Winston/Pino). \\
+\textbf{Containerization} & Dockerize the application. Use Kubernetes for orchestration with auto-scaling policies. \\
+\textbf{Stronger AI} & Integrate \textbf{Stockfish.js} (WebAssembly) for engine-level analysis. Offload to a worker thread. \\
+\textbf{Security} & Helmet.js for HTTP headers, input sanitization, CORS restrictions, environment variables for secrets. \\
+\bottomrule
+\end{tabularx}
+\caption{Production readiness roadmap}
+\end{table}
+
+% ============================================================
+\section{Potential Interview Questions \& Answers}
+% ============================================================
+
+\subsection{General / System Design}
+
+\begin{enumerate}[leftmargin=*, label=\textbf{Q\arabic*.}]
+
+\item \textbf{Explain the overall architecture of your chess platform.}
+
+\textit{It follows an event-driven client-server architecture. The Express.js server serves static files and provides a REST API. Socket.IO handles all real-time communication — matchmaking, moves, timers, and chat. The chess.js library validates moves server-side. MongoDB persists user profiles and game history. The frontend is vanilla JavaScript communicating via Socket.IO events.}
+
+\item \textbf{Why did you choose Socket.IO over regular WebSockets?}
+
+\textit{Socket.IO provides: (1) automatic reconnection with exponential backoff, (2) room/namespace management for game isolation, (3) fallback to HTTP long-polling if WebSockets are blocked, (4) built-in event acknowledgements, and (5) a mature ecosystem with Redis adapters for scaling.}
+
+\item \textbf{How do you ensure game integrity?}
+
+\textit{All moves are validated server-side using chess.js. The client can show possible moves for UX, but the server is the single source of truth. The server verifies: (1) the game exists, (2) it is the requesting player's turn, (3) the move is legal. Only then is the move broadcast.}
+
+\item \textbf{How does your matchmaking work? How would you improve it?}
+
+\textit{Currently, it's a FIFO queue filtered by time control. Improvement: implement Elo-range matching (e.g., $\pm200$ initially, widening over time), separate queues per rating bracket, and geographic proximity matching for lower latency.}
+
+\end{enumerate}
+
+\subsection{Algorithms \& Data Structures}
+
+\begin{enumerate}[leftmargin=*, label=\textbf{Q\arabic*.}]
+
+\item \textbf{Explain the Minimax algorithm you implemented.}
+
+\textit{Minimax explores all possible game states up to a fixed depth using a recursive tree. White (maximizer) picks the move leading to the highest score; Black (minimizer) picks the lowest. Alpha-Beta pruning skips subtrees that cannot affect the outcome, cutting the search space from $O(b^d)$ to $O(b^{d/2})$ in the best case.}
+
+\item \textbf{What data structures are used for game state?}
+
+\textit{A \texttt{Map} for active games (O(1) lookup by gameId), an array for the matchmaking queue, a \texttt{Map} for socket-to-player mapping, and a \texttt{Set} for spectators per game. chess.js internally uses an 8x8 board representation.}
+
+\item \textbf{Explain the Elo rating formula.}
+
+\textit{Expected score: $E = 1/(1+10^{(\Delta R/400)})$. After the game, the rating adjusts by $K \times (S - E)$ where $S$ is the actual result. With $K=32$, beating a higher-rated player yields a larger gain. This creates a self-correcting system where ratings converge to true skill.}
+
+\end{enumerate}
+
+\subsection{Backend / Node.js}
+
+\begin{enumerate}[leftmargin=*, label=\textbf{Q\arabic*.}]
+
+\item \textbf{How do you handle player disconnections?}
+
+\textit{On the \texttt{disconnect} event: (1) remove the player from the matchmaking queue, (2) find their active game via \texttt{playerSockets}, (3) notify their opponent with an \texttt{opponentDisconnected} event. The game state is preserved temporarily for potential reconnection.}
+
+\item \textbf{Why use global variables for state?}
+
+\textit{For simplicity in a single-instance prototype. In production, I would use Redis for shared state across multiple Node.js instances. Global Maps provide O(1) access, which is essential for the 100ms timer tick.}
+
+\item \textbf{How accurate is the chess timer?}
+
+\textit{The timer uses delta-based calculation: each tick computes \texttt{Date.now() - lastMoveTime} to get actual elapsed time, rather than assuming a fixed 100ms interval. This compensates for event-loop delays and maintains accuracy.}
+
+\end{enumerate}
+
+\subsection{Database}
+
+\begin{enumerate}[leftmargin=*, label=\textbf{Q\arabic*.}]
+
+\item \textbf{Why MongoDB for a chess application?}
+
+\textit{(1) Flexible schema suits the varied move data. (2) Embedded documents (moves array inside Game) avoid JOINs for game replay. (3) Mongoose provides schema validation and instance methods. (4) Easy to prototype; can migrate to PostgreSQL for relational queries if needed.}
+
+\item \textbf{What happens if MongoDB is unavailable?}
+
+\textit{The server catches the connection error and logs ``Running in file-based mode.'' Game logic continues using in-memory state. Rating updates and game persistence are skipped gracefully with try-catch blocks.}
+
+\end{enumerate}
+
+\subsection{Frontend}
+
+\begin{enumerate}[leftmargin=*, label=\textbf{Q\arabic*.}]
+
+\item \textbf{Why vanilla JavaScript instead of React/Vue?}
+
+\textit{(1) Zero build tooling — the project runs immediately with \texttt{npm start}. (2) Demonstrates raw DOM manipulation skills. (3) Smaller bundle size for a game where latency matters. (4) Shows that I understand what frameworks abstract away.}
+
+\end{enumerate}
+
+% ============================================================
+\section{How to Run}
+% ============================================================
+
+\begin{lstlisting}[language=bash, numbers=none, caption={Quick start commands}]
+# Install dependencies
+npm install
+
+# Start the server (development mode with auto-reload)
+npm run dev
+
+# Or start in production mode
+npm start
+
+# Open in browser
+http://localhost:3000
+\end{lstlisting}
+
+\textbf{Requirements:} Node.js v14+, MongoDB (optional — app gracefully degrades).
+
+% ============================================================
+\section{Summary}
+% ============================================================
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Aspect} & \textbf{Highlights} \\
+\midrule
+Lines of Code    & $\sim$2{,}500+ across 9 files \\
+Real-time Engine & Socket.IO with room-based broadcasting \\
+Game Validation  & Server-side with chess.js (legal moves, checkmate, draw detection) \\
+AI Engine        & Minimax + Alpha-Beta pruning at depth 3 with positional evaluation \\
+Rating System    & Standard Elo with $K=32$, persistent in MongoDB \\
+Chat System      & Room-scoped, profanity-filtered, XSS-protected \\
+Scalability Path & Redis adapter, JWT auth, Docker, load balancing \\
+Key Patterns     & Event-driven, modular handlers, single source of truth, graceful degradation \\
+\bottomrule
+\end{tabularx}
+\caption{Project summary at a glance}
+\end{table}
+
+\vfill
+\begin{center}
+\textit{This document is designed as a technical interview reference. \\
+It covers architecture, algorithms, design decisions, and anticipated interview questions.}
+\end{center}
+
+\end{document}
